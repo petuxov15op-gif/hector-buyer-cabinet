@@ -2,14 +2,48 @@ import data from './order.json' with { type: 'json' }
 
 export const order = data
 export type Item = (typeof data.items)[number]
-export const stages = ['Заявка принята', 'Подбор товаров', 'Согласование', 'Согласовано'] as const
-export type Stage = 0 | 1 | 2 | 3
 export type Filter = 'all' | 'matched' | 'pending'
 
-export function getOffer(stage: Stage) {
-  // Ранние снимки скрывают предложение, но сохраняют исходный запрос.
-  const items = order.items.map((item) =>
-    stage === 0 || (stage === 1 && item.id > 7)
+// Снимок раннего подбора привязан к выбранным строкам учебной заявки.
+const earlySelection = new Set([1, 2, 3, 4, 5, 6, 7])
+export const stages = [
+  {
+    id: 'received',
+    label: 'Заявка принята',
+    short: 'Приём',
+    description: 'Получили список покупателя',
+  },
+  {
+    id: 'matching',
+    label: 'Подбор товаров',
+    short: 'Подбор',
+    description: 'Часть цен уже известна',
+  },
+  {
+    id: 'review',
+    label: 'Согласование',
+    short: 'Проверка',
+    description: 'Исходная заявка и учебный счёт',
+  },
+  {
+    id: 'accepted',
+    label: 'Согласовано',
+    short: 'Согласовано',
+    description: 'Покупатель принял предложенные товары',
+  },
+] as const
+export type Stage = (typeof stages)[number]['id']
+
+type PricedItem = Item & { unitPriceKopecks: number }
+function isPriced(item: Item): item is PricedItem {
+  if (item.status !== 'matched') return false
+  if (item.unitPriceKopecks === null) throw new Error('Нет цены в предложении')
+  return true
+}
+
+export function getOffer(stage: Stage, source: readonly Item[] = order.items) {
+  const items = source.map((item) =>
+    stage === 'received' || (stage === 'matching' && !earlySelection.has(item.id))
       ? {
           ...item,
           supplierName: null,
@@ -21,31 +55,38 @@ export function getOffer(stage: Stage) {
         }
       : item,
   )
-  const matched = items.filter((item) => item.status === 'matched')
-  const total = matched.reduce((sum, item) => {
-    if (item.unitPriceKopecks === null) throw new Error('Нет цены в предложении')
-    return sum + item.unitPriceKopecks * item.quantity
-  }, 0)
+  const matched = items.filter(isPriced)
+  const total = matched.reduce((sum, item) => sum + item.unitPriceKopecks * item.quantity, 0)
   return {
+    stage,
     items,
+    matched,
     count: matched.length,
     pending: items.length - matched.length,
     total: matched.length ? total : null,
-    hasInvoice: stage >= 2,
+    hasInvoice: stage === 'review' || stage === 'accepted',
   }
 }
 
 export type Offer = ReturnType<typeof getOffer>
 
-export function filterItems(items: Item[], filter: Filter, query: string) {
-  const term = query.trim().toLowerCase()
+function normalize(value: string) {
+  return value.toLowerCase().replace(/[\s\u2010-\u2015-]+/gu, '')
+}
+
+export function filterItems(items: readonly Item[], filter: Filter, query: string) {
+  const term = normalize(query)
   return items.filter(
     (item) =>
       (filter === 'all' || item.status === filter) &&
-      [item.clientName, item.supplierName, item.supplierSku].some((name) =>
-        name?.toLowerCase().includes(term),
+      [item.clientName, item.supplierName, item.supplierSku].some(
+        (name) => name && normalize(name).includes(term),
       ),
   )
+}
+
+export function keepUnits(name: string) {
+  return name.replace(/(\d) (мм|м|шт\.)(?=,|\s|$)/g, '$1\u00a0$2')
 }
 
 const rubles = new Intl.NumberFormat('ru-RU', {

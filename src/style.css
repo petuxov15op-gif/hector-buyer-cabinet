@@ -231,7 +231,7 @@ h2 {
 .status {
   animation: appear 0.25s ease-out;
   width: 62%;
-  margin-bottom: 28px;
+  margin-bottom: 21px;
 }
 .indicator {
   font-size: 14px;
@@ -248,6 +248,7 @@ h2 {
   background: currentColor;
 }
 .status h2 {
+  text-wrap: balance;
   font-size: clamp(27px, 2.35vw, 34px);
   letter-spacing: -0.035em;
 }
@@ -271,6 +272,15 @@ h2 {
 }
 .agree:hover {
   background: #dbffca;
+}
+.timeline {
+  margin-top: auto;
+}
+.timeline-title {
+  margin-bottom: 12px;
+  font-weight: 500;
+  font-size: 13px;
+  color: #cfe3db;
 }
 .steps {
   display: flex;
@@ -331,10 +341,12 @@ h2 {
   font-weight: 700;
 }
 .bill {
-  padding: 32px;
+  padding: 28px 32px;
   justify-content: center;
 }
 .bill-head {
+  font-size: 14px;
+  font-weight: 500;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
@@ -365,7 +377,7 @@ h2 {
 .total,
 .missing {
   font-size: clamp(34px, 3.25vw, 46px);
-  margin: 12px 0;
+  margin: 0;
 }
 .missing {
   font-size: 32px;
@@ -387,7 +399,7 @@ h2 {
   gap: 10px;
 }
 .bill .primary {
-  margin: 25px 0 11px;
+  margin: 12px 0 9px;
 }
 .primary:hover {
   background: #064b38;
@@ -412,6 +424,26 @@ h2 {
   padding: 14px 12px;
   border-radius: 9px;
   background: var(--pale);
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0 10px;
+}
+.amount strong {
+  color: var(--ink);
+}
+.invoice {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 15px;
 }
 
 /* Товары */
@@ -482,14 +514,15 @@ h2 {
   outline-offset: 1px;
 }
 .sheet {
-  overflow: hidden;
+  overflow: clip;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: white;
 }
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
   text-align: left;
   font-size: 14px;
@@ -651,12 +684,10 @@ dialog::backdrop {
   font-size: 13px;
 }
 .actions {
-  margin-top: 22px;
   gap: 10px;
-  flex-wrap: wrap;
+  margin-top: 12px;
 }
 .actions button {
-  flex: auto;
   min-height: 46px;
   padding-inline: 10px;
   border-radius: 9px;
@@ -733,25 +764,19 @@ dt {
     column-gap: 28px;
     align-items: center;
   }
-  .bill-head {
-    justify-content: start;
-    gap: 12px;
+  .bill {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 43%);
   }
-  .bill p {
-    grid-column: 1;
-  }
-  .bill .primary,
-  .waiting {
-    grid-column: 2;
-    grid-row: 1 / 3;
+  .invoice {
+    border: 0;
     margin: 0;
-    align-self: end;
+    padding: 0;
   }
-  .bill small {
-    grid-column: 2;
-    grid-row: 3;
-    align-self: start;
-    margin-top: 10px;
+  .waiting {
+    margin: 0;
+  }
+  .bill-head {
+    font-size: 13px;
   }
   .tools {
     flex-wrap: wrap;
@@ -950,6 +975,9 @@ dt {
     min-height: 44px;
     margin-top: 14px;
   }
+  .timeline-title {
+    font-size: 12px;
+  }
   .steps {
     font-size: 12px;
     gap: 3px;
@@ -988,12 +1016,17 @@ dt {
   .total,
   .missing {
     font-size: 34px;
-    margin: 7px 0;
+    margin: 0;
+  }
+  .invoice {
+    border-top: 1px solid var(--line);
+    margin-top: 15px;
+    padding-top: 14px;
   }
   .bill .primary,
   .waiting {
     align-self: stretch;
-    margin-top: 16px;
+    margin-top: 12px;
   }
   .bill small {
     align-self: center;
@@ -1081,30 +1114,6 @@ dt {
     animation: none !important;
   }
 }
-
-.review {
-  margin: 0;
-  padding: 0 8px 0 0;
-  max-height: 34vh;
-  overflow: auto;
-}
-.review li {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-  line-height: 1.45;
-}
-.review small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-}
-.review strong {
-  white-space: nowrap;
-}
 .short-label {
   display: none;
 }
@@ -1120,5 +1129,271 @@ dt {
   }
   .steps li:nth-child(3)::after {
     right: calc(-60% + 16px);
+  }
+}
+
+/* Итог относится ко всему предложению, независимо от поиска */
+.result-count {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-radius: 12px;
+  background: #e8f1ea;
+  border: 1px solid #d8e6da;
+  padding: 22px 26px;
+  margin-top: 16px;
+}
+.subtotal {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  font-size: 16px;
+  font-weight: 500;
+}
+.subtotal strong,
+.review-foot strong {
+  font: 750 25px/1.15 var(--title);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.order-total small {
+  display: block;
+  margin-top: 5px;
+  color: #4b5e56;
+  font-size: 14px;
+}
+.order-total button {
+  padding-inline: 21px;
+}
+.order-total a {
+  color: var(--green);
+  min-height: 40px;
+  text-underline-offset: 4px;
+}
+@media (min-width: 961px) {
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    box-shadow: 0 1px 0 var(--line);
+  }
+}
+@media (max-width: 700px) {
+  .order-total {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+    gap: 16px;
+  }
+  .subtotal {
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .subtotal strong {
+    font-size: 22px;
+  }
+  .order-total small {
+    font-size: 13px;
+  }
+  .order-total button {
+    padding-inline: 8px;
+  }
+  .amount {
+    font-size: 13px;
+  }
+}
+@media (max-width: 385px) {
+  .invoice .bill-head {
+    font-size: 12px;
+  }
+  .order-total {
+    padding: 14px;
+  }
+  .order-total button {
+    font-size: 14px;
+  }
+}
+
+/* В окне согласования прокручивается только перечень товаров */
+.confirmation {
+  width: min(580px, 95vw);
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+}
+.confirmation .modal {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(780px, 91dvh);
+  padding: 0;
+  --inset: 26px;
+}
+.review-head {
+  padding: 24px var(--inset) 18px;
+  border-bottom: 1px solid var(--line);
+}
+.review-head p {
+  margin: 8px 0 0;
+  max-width: 30em;
+}
+.review {
+  padding: 0 var(--inset);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #89ae9c #eff4f1;
+}
+.review:focus-visible {
+  outline-offset: -3px;
+}
+.review li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 16px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.review li + li {
+  border-top: 1px solid var(--line);
+}
+.review small,
+.line-number {
+  font-size: 13px;
+  color: var(--muted);
+}
+.review small {
+  display: block;
+  margin-top: 5px;
+}
+.review strong {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.review-foot {
+  padding: 18px var(--inset) 22px;
+  background: #f6f9f6;
+  border-top: 1px solid #d7e2da;
+}
+.review-foot > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+.review-foot p {
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+.actions .primary {
+  flex: 1;
+}
+.cancel {
+  border: 1px solid #cdd8d1;
+  background: white;
+  padding: 0 24px;
+  font-size: 15px;
+}
+@media (max-width: 700px), (max-height: 520px) {
+  .confirmation {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+  .confirmation .modal {
+    height: 100dvh;
+    --inset: 18px;
+  }
+  .confirmation .close {
+    top: calc(12px + env(safe-area-inset-top));
+  }
+  .confirmation h2 {
+    font-size: 21px;
+    letter-spacing: -0.035em;
+  }
+  .review-head {
+    padding-top: calc(19px + env(safe-area-inset-top));
+    padding-bottom: 14px;
+  }
+  .review li {
+    font-size: 14px;
+    gap: 8px;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+  }
+  .review-foot {
+    padding-block: 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .review-foot strong {
+    font-size: 23px;
+  }
+  .actions button {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+  .actions .primary {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .confirmation .modal {
+    --inset: 13px;
+  }
+  .confirmation h2 {
+    font-size: 18px;
+  }
+  .review-head p,
+  .review-foot p {
+    font-size: 12px;
+  }
+  .review li {
+    font-size: 13px;
+    grid-template-columns: 23px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .review-foot strong {
+    font-size: 21px;
+  }
+  .review-foot > div:first-child {
+    font-size: 14px;
+  }
+  .actions {
+    gap: 7px;
+  }
+}
+@media (max-height: 520px) {
+  .review-head {
+    padding-block: 8px;
+  }
+  .confirmation .close {
+    top: 2px;
+  }
+  .confirmation h2 {
+    font-size: 18px;
+  }
+  .review-head p,
+  .review-foot p {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .review-foot {
+    padding-block: 6px;
+  }
+  .review-foot strong {
+    font-size: 18px;
+  }
+  .actions {
+    margin-top: 4px;
+  }
+  .actions button {
+    min-height: 40px;
   }
 }

@@ -1,9 +1,7 @@
-import { useState } from 'react'
-import { money, filterItems, type Offer, type Filter, type Item } from './order.ts'
+import { useRef, useState } from 'react'
+import { money, keepUnits, filterItems, type Offer, type Filter, type Item } from './order.ts'
 import { Icon } from './Icon'
 import { Fitting } from './Fitting'
-
-const keepUnits = (name: string) => name.replace(/(\d) (мм|м)(?=,|$)/g, '$1\u00a0$2')
 
 function ProductRow({ item }: { item: Item }) {
   const matched = item.status === 'matched'
@@ -12,9 +10,9 @@ function ProductRow({ item }: { item: Item }) {
       <td className="index">{item.id}</td>
       <td className="request">
         <div>
-          <Fitting id={item.id} />
+          <Fitting id={item.id} name={item.clientName} />
           <div>
-            <span className="mobile">Ваша заявка</span>
+            <span className="mobile">№{item.id} · Ваша заявка</span>
             {keepUnits(item.clientName)}
           </div>
         </div>
@@ -67,9 +65,36 @@ function ProductRow({ item }: { item: Item }) {
   )
 }
 
-export function Products({ offer }: { offer: Offer }) {
+type ProductProps = { offer: Offer; onConfirm: () => void }
+
+function OrderTotal({ offer, onConfirm }: ProductProps) {
+  const { total, pending, count, stage } = offer
+  if (total === null) return null
+  return (
+    <div className="order-total">
+      <div>
+        <div className="subtotal">
+          {stage === 'accepted' ? 'Согласовано · ' : 'Итого за '}
+          {count} позиций
+          <strong>{money(total)}</strong>
+        </div>
+        <small>{pending === 1 ? '1 позиция ожидает подбора' : 'В подборе — ' + pending}</small>
+      </div>
+      {stage === 'review' ? (
+        <button className="primary" onClick={onConfirm} aria-haspopup="dialog">
+          Проверить и согласовать <Icon name="arrow" size={17} />
+        </button>
+      ) : (
+        <a href="#root">К началу заявки ↑</a>
+      )}
+    </div>
+  )
+}
+
+export function Products({ offer, onConfirm }: ProductProps) {
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
+  const search = useRef<HTMLInputElement>(null)
   const rows = filterItems(offer.items, filter, query)
   const filters = [
     ['all', 'Все', offer.items.length],
@@ -90,6 +115,7 @@ export function Products({ offer }: { offer: Offer }) {
         <label className="search">
           <Icon name="search" size={20} />
           <input
+            ref={search}
             type="search"
             placeholder="Название или артикул"
             aria-label="Поиск по названию или артикулу"
@@ -98,7 +124,7 @@ export function Products({ offer }: { offer: Offer }) {
           />
         </label>
       </div>
-      <div className="sr" role="status">
+      <div className={query.trim() ? 'result-count' : 'sr'} role="status">
         Показано позиций — {rows.length}
       </div>
       <div className="sheet">
@@ -127,6 +153,7 @@ export function Products({ offer }: { offer: Offer }) {
               onClick={() => {
                 setFilter('all')
                 setQuery('')
+                search.current?.focus()
               }}
             >
               Сбросить фильтры
@@ -134,6 +161,7 @@ export function Products({ offer }: { offer: Offer }) {
           </div>
         )}
       </div>
+      <OrderTotal offer={offer} onConfirm={onConfirm} />
     </section>
   )
 }
