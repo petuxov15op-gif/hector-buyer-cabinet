@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 250" fill="none" stroke="#a1dec1" stroke-width=".85">
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#a1dec1" opacity=".35" stroke="none"/>
+    </pattern>
+    <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 0v3" stroke-width=".7"/>
+    </pattern>
+    <g id="pipe">
+      <path fill="#114b3e" d="M0-34H162a18 34 0 0 1 0 68H0Z"/>
+      <path d="M0-34H162a18 34 0 0 1 0 68H0" />
+      <path opacity=".45" d="M0-31H169M0-28H172M0-24H175M0-19H177M0-12H178M0 13H178M0 21H176M0 26H173M0 30H170M0 32H168"/>
+      <path d="M154-34a18 34 0 0 1 0 68m4-68a18 34 0 0 1 0 68"/>
+      <path d="M-6-40H24Q29-40 35-34A18 34 0 0 1 35 34Q29 40 24 40H-6Z" fill="#114b3e"/>
+      <path d="M25-40a21 40 0 0 1 0 80M19-40a21 40 0 0 1 0 80M6-40a21 40 0 0 1 0 80"/>
+      <path d="M-6-40H6a21 40 0 0 1 0 80H-6" fill="url(#hatch)"/>
+      <ellipse cx="-6" rx="21" ry="40" fill="#114b3e"/>
+      <ellipse cx="-6" rx="18.5" ry="36.5"/>
+      <path d="M-11-35a19 36.5 0 0 1 0 70M-15-32a19 36 0 0 1 0 64M-20-24a18 35 0 0 1 0 48"/>
+      <path d="M-39 0H15" stroke-dasharray="14 3 2 3" opacity=".7"/>
+    </g>
+  </defs>
+  <path d="M0 0h390v250H0z" fill="url(#grid)" stroke="none"/>
+  <g transform="translate(160 191) rotate(-29)">
+    <g opacity=".5">
+      <path d="M-44-138H225M-6-148V54M162-148V64M-54 49H221M-44-120V64"/>
+      <path d="M-11-133l10-10m158 10 10-10M-49 54l10-10m196 10 10-10"/>
+    </g>
+    <use href="#pipe" transform="translate(-34 -61)"/>
+    <use href="#pipe" transform="translate(16 -80)"/>
+    <use href="#pipe"/>
+    <path d="M-85 0H226M-6-104V67M162-114V67" stroke-dasharray="18 4 3 4" opacity=".55"/>
+    <path d="M-6-40h-50m50 80h-50M-50-40V40m-4-74 4-6 4 6m-8 68 4 6 4-6"/>
+  </g>
+</svg>
